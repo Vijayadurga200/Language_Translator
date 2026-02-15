@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Language Translator</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #1e1b4b, #4c1d95);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    width: 85%;
+    max-width: 950px;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 30px;
+    border-radius: 20px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 14px;
+    opacity: 0.8;
+    margin-bottom: 25px;
+}
+
+.row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.box {
+    flex: 1;
+    position: relative;
+}
+
+select, textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+textarea {
+    height: 160px;
+    resize: none;
+}
+
+.output {
+    background: rgba(255,255,255,0.15);
+    padding: 12px;
+    border-radius: 10px;
+    min-height: 160px;
+}
+
+.icon-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 15px;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    color: white;
+    font-size: 16px;
+}
+
+.mic {
+    background: #6366f1;
+}
+
+.speaker {
+    background: #a855f7;
+}
+
+.btn {
+    width: 100%;
+    padding: 15px;
+    border-radius: 12px;
+    border: none;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(90deg, #6366f1, #a855f7);
+    color: white;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    opacity: 0.9;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🌍 Language Translator</h1>
+    <div class="subtitle">Voice Enabled Translation System</div>
+
+    <form method="POST">
+
+        <div class="row">
+            <!-- INPUT SECTION -->
+            <div class="box">
+                <select name="src_lang" required>
+                    <option value="" disabled {% if not src_lang %}selected{% endif %}>Select Language</option>
+                    <option value="english" {% if src_lang=='english' %}selected{% endif %}>English</option>
+                    <option value="hindi" {% if src_lang=='hindi' %}selected{% endif %}>Hindi</option>
+                    <option value="telugu" {% if src_lang=='telugu' %}selected{% endif %}>Telugu</option>
+                    <option value="tamil" {% if src_lang=='tamil' %}selected{% endif %}>Tamil</option>
+                    <option value="french" {% if src_lang=='french' %}selected{% endif %}>French</option>
+                    <option value="german" {% if src_lang=='german' %}selected{% endif %}>German</option>
+                    <option value="spanish" {% if src_lang=='spanish' %}selected{% endif %}>Spanish</option>
+                </select>
+
+                <textarea id="textInput" name="text"
+                    placeholder="Enter text to translate..." required>{{ input_text }}</textarea>
+
+                <button type="button" class="icon-btn mic" onclick="startListening()">🎤</button>
+            </div>
+
+            <!-- OUTPUT SECTION -->
+            <div class="box">
+                <select name="dest_lang" required>
+                    <option value="" disabled {% if not dest_lang %}selected{% endif %}>Select Language</option>
+                    <option value="english" {% if dest_lang=='english' %}selected{% endif %}>English</option>
+                    <option value="hindi" {% if dest_lang=='hindi' %}selected{% endif %}>Hindi</option>
+                    <option value="telugu" {% if dest_lang=='telugu' %}selected{% endif %}>Telugu</option>
+                    <option value="tamil" {% if dest_lang=='tamil' %}selected{% endif %}>Tamil</option>
+                    <option value="french" {% if dest_lang=='french' %}selected{% endif %}>French</option>
+                    <option value="german" {% if dest_lang=='german' %}selected{% endif %}>German</option>
+                    <option value="spanish" {% if dest_lang=='spanish' %}selected{% endif %}>Spanish</option>
+                </select>
+
+                <div class="output" id="translatedText">
+                    {{ translated_text }}
+                </div>
+
+                <button type="button" class="icon-btn speaker" onclick="speakText()">🔊</button>
+            </div>
+        </div>
+
+        <button type="submit" class="btn">✨ Translate</button>
+    </form>
+</div>
+
+<script>
+function startListening() {
+    if (!('webkitSpeechRecognition' in window)) {
+        alert("Use Google Chrome for voice input.");
+        return;
+    }
+
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        document.getElementById("textInput").value =
+            event.results[0][0].transcript;
+    };
+}
+
+function speakText() {
+    let text = document.getElementById("translatedText").innerText;
+    if (text.trim() === "") {
+        alert("No translated text available.");
+        return;
+    }
+
+    let speech = new SpeechSynthesisUtterance(text);
+    let selectedLang = document.querySelector("select[name='dest_lang']").value;
+
+    if (selectedLang === "hindi") speech.lang = "hi-IN";
+    else if (selectedLang === "telugu") speech.lang = "te-IN";
+    else if (selectedLang === "tamil") speech.lang = "ta-IN";
+    else if (selectedLang === "french") speech.lang = "fr-FR";
+    else if (selectedLang === "german") speech.lang = "de-DE";
+    else if (selectedLang === "spanish") speech.lang = "es-ES";
+    else speech.lang = "en-US";
+
+    window.speechSynthesis.speak(speech);
+}
+</script>
+
+</body>
+</html>
+
